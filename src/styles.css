@@ -1,29 +1,56 @@
 :root {
-  --bg: #faf9f5; --surface: #fff; --surface-2: #f1efe8;
-  --text: #2c2c2a; --muted: #5f5e5a; --hint: #888780;
-  --border: rgba(0,0,0,.12); --border-2: rgba(0,0,0,.22);
-  --ok-bg: #e1f5ee; --ok-text: #0f6e56;
-  --warn-bg: #faeeda; --warn-text: #854f0b;
-  --info-bg: #e6f1fb; --info-text: #0c447c;
-  --top-bg: #eeedfe; --top-text: #3c3489;
-  --radius: 12px; --radius-sm: 8px;
+  --bg: #FAF8F4;
+  --surface: #FDFCF9;
+  --surface-2: #F0EDE5;
+  --text: #2A2825;
+  --muted: #6B6862;
+  --hint: #9A9690;
+  --border: rgba(42,40,37,.11);
+  --border-2: rgba(42,40,37,.22);
+  --accent: #B86B4A;
+  --accent-bg: #F5EAE4;
+  --accent-text: #8A4A2F;
+  --ok-bg: #E2EDDF;
+  --ok-text: #2D5A2A;
+  --warn-bg: #FAF0D8;
+  --warn-text: #7A5010;
+  --gold: #C4963A;
+  --gold-bg: #FBF3E0;
+  --gold-text: #6B4E10;
+  --step-active: #B86B4A;
+  --step-done: #B86B4A;
+  --step-pending: #C8C4BC;
+  --radius: 14px;
+  --radius-sm: 9px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1b1b19; --surface: #262624; --surface-2: #2f2f2c;
-    --text: #ecebe5; --muted: #b4b2a9; --hint: #888780;
-    --border: rgba(255,255,255,.14); --border-2: rgba(255,255,255,.26);
-    --ok-bg: #085041; --ok-text: #9fe1cb;
-    --warn-bg: #633806; --warn-text: #fac775;
-    --info-bg: #0c447c; --info-text: #b5d4f4;
-    --top-bg: #3c3489; --top-text: #cecbf6;
+    --bg: #1C1A18;
+    --surface: #252320;
+    --surface-2: #2E2B28;
+    --text: #EBE9E3;
+    --muted: #A8A49C;
+    --hint: #7A7670;
+    --border: rgba(255,255,255,.12);
+    --border-2: rgba(255,255,255,.24);
+    --accent: #D4855E;
+    --accent-bg: #3A2218;
+    --accent-text: #E8A882;
+    --ok-bg: #1A3A18;
+    --ok-text: #8EC48A;
+    --warn-bg: #3A2A08;
+    --warn-text: #E8C070;
+    --gold: #D4A84A;
+    --gold-bg: #2A2008;
+    --gold-text: #E8C880;
+    --step-pending: #4A4640;
   }
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); }
-.app { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+.app { max-width: 1200px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
 
 .hero h1 { font-size: 24px; font-weight: 500; margin: 0 0 .5rem; }
 .hero p { color: var(--muted); line-height: 1.6; margin: 0 0 1.5rem; font-size: 15px; }
@@ -35,20 +62,20 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .range { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .range:last-child { margin-bottom: 0; }
 .range-label { font-size: 13px; color: var(--muted); min-width: 160px; }
-.range input { flex: 1; accent-color: var(--info-text); }
+.range input { flex: 1; accent-color: var(--accent); }
 .range-out { font-size: 13px; font-weight: 500; min-width: 95px; text-align: right; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; margin-top: 8px; }
 
 .toggle { display: flex; gap: 8px; margin-bottom: 1.25rem; }
 .toggle button { flex: 1; padding: 9px; font-size: 14px; background: var(--surface); color: var(--text);
   border: 1px solid var(--border-2); border-radius: var(--radius-sm); cursor: pointer; }
-.toggle button.active { border: 2px solid var(--info-text); }
+.toggle button.active { border: 2px solid var(--accent); color: var(--accent); font-weight: 500; }
 
 .metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 12px; }
 .metrics.two { grid-template-columns: repeat(2,1fr); }
 .metric { background: var(--surface-2); border-radius: var(--radius-sm); padding: 1rem; }
-.metric.highlight { background: var(--info-bg); }
-.metric.highlight .metric-label, .metric.highlight .metric-value { color: var(--info-text); }
+.metric.highlight { background: var(--accent-bg); }
+.metric.highlight .metric-label, .metric.highlight .metric-value { color: var(--accent); }
 .metric-label { font-size: 13px; color: var(--muted); }
 .metric-value { font-size: 22px; font-weight: 500; }
 .metric-hint { font-size: 11px; color: var(--hint); }
@@ -58,7 +85,7 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .card-head strong { font-weight: 500; font-size: 15px; }
 .tier { font-size: 10px; padding: 2px 8px; border-radius: var(--radius-sm); }
-.tier-mod { background: var(--info-bg); color: var(--info-text); }
+.tier-mod { background: var(--accent-bg); color: var(--accent); }
 .tier-top { background: var(--top-bg); color: var(--top-text); }
 .desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 0 10px; min-height: 48px; }
 .row { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 4px; }
@@ -88,3 +115,29 @@ body { margin: 0; background: var(--bg); color: var(--text); }
   .tactics { columns: 1; }
   .range-label { min-width: 110px; }
 }
+
+/* Card selection */
+.card { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.card:hover { border-color: var(--accent); }
+.card.selected { border: 2px solid var(--accent); background: var(--accent-bg); }
+.card-check { color: var(--accent); font-weight: 700; font-size: 14px; margin-left: auto; margin-right: 4px; }
+
+/* Info badge (BBP / informational) */
+.info-badge { font-size: 12px; background: var(--gold-bg); color: var(--gold-text);
+  border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 1rem; }
+
+/* Scale hint below dot/bar indicators */
+.scale-hint { font-size: 11px; color: var(--hint); margin: -0.5rem 0 1rem; }
+
+/* Read-only price display in Steps 2 and 3 */
+.price-context { display: flex; align-items: baseline; gap: 10px; background: var(--surface-2);
+  border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.price-context-label { font-size: 13px; color: var(--muted); }
+.price-context-value { font-size: 18px; font-weight: 500; }
+.price-context-source { font-size: 12px; color: var(--muted); }
+
+/* Tasa toggle in Step 1 */
+.tasa-toggle { display: flex; gap: 8px; margin: 0 0 1.25rem; }
+.tasa-toggle button { flex: 1; padding: 7px; font-size: 13px; background: var(--surface);
+  color: var(--text); border: 1px solid var(--border-2); border-radius: var(--radius-sm); cursor: pointer; }
+.tasa-toggle button.active { border: 2px solid var(--accent); color: var(--accent); font-weight: 500; }
