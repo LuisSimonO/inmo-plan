@@ -17,6 +17,8 @@
   --gold: #C4963A;
   --gold-bg: #FBF3E0;
   --gold-text: #6B4E10;
+  --top-bg: var(--gold-bg);
+  --top-text: var(--gold-text);
   --step-active: #B86B4A;
   --step-done: #B86B4A;
   --step-pending: #C8C4BC;
@@ -44,6 +46,8 @@
     --gold: #D4A84A;
     --gold-bg: #2A2008;
     --gold-text: #E8C880;
+    --top-bg: var(--gold-bg);
+    --top-text: var(--gold-text);
     --step-pending: #4A4640;
   }
 }
@@ -81,7 +85,7 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .metric-hint { font-size: 11px; color: var(--hint); }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px,1fr)); gap: 12px; margin-bottom: 1.25rem; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .card-head strong { font-weight: 500; font-size: 15px; }
 .tier { font-size: 10px; padding: 2px 8px; border-radius: var(--radius-sm); }
@@ -117,7 +121,6 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 }
 
 /* Card selection */
-.card { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
 .card:hover { border-color: var(--accent); }
 .card.selected { border: 2px solid var(--accent); background: var(--accent-bg); }
 .card-check { color: var(--accent); font-weight: 700; font-size: 14px; margin-left: auto; margin-right: 4px; }
