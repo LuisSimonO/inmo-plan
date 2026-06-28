@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { usePlan } from "../context/PlanContext.jsx";
 
 const ETAPAS = [
@@ -23,6 +24,15 @@ export default function DescuentoEtapas() {
   const { plan, updatePlan } = usePlan();
   const precioBase = plan.precioObjetivo ?? 360000;
   const { etapaIndex } = plan;
+
+  useEffect(() => {
+    if (plan.descuentoPct !== null && plan.precioObjetivo !== null) {
+      const updated = Math.round(plan.precioObjetivo * (1 - plan.descuentoPct / 100));
+      if (updated !== plan.precioConDescuento) {
+        updatePlan({ precioConDescuento: updated });
+      }
+    }
+  }, [plan.precioObjetivo, plan.descuentoPct]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleEtapaClick(i) {
     if (etapaIndex === i) {
