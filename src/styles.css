@@ -184,3 +184,23 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .ctx-amount.ctx-accent { font-size: 14px; color: var(--accent); }
 .ctx-hint { font-size: 11px; color: var(--hint); }
 .ctx-missing { font-size: 12px; color: var(--hint); font-style: italic; }
+
+/* AdvisorPanel */
+.advisor-panel { background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.1rem; }
+.advisor-panel details[open] summary { margin-bottom: .75rem; }
+.advisor-panel summary { cursor: pointer; list-style: none; }
+.advisor-panel summary::-webkit-details-marker { display: none; }
+.adv-panel-title { font-size: 12px; font-weight: 600; color: var(--text);
+  letter-spacing: .04em; text-transform: uppercase; }
+.adv-section { margin-bottom: .85rem; }
+.adv-label { font-size: 10px; color: var(--muted); text-transform: uppercase;
+  letter-spacing: .05em; margin-bottom: .35rem; }
+.adv-text { font-size: 13px; color: var(--text); line-height: 1.5; margin: 0; }
+.adv-vars { margin: 0; padding-left: 16px; }
+.adv-vars li { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: .3rem; }
+.adv-vars li strong { color: var(--text); }
+.adv-tip { background: var(--accent-bg); border-radius: var(--radius-sm); padding: .75rem 1rem; }
+.adv-tip-label { font-size: 10px; color: var(--accent-text); text-transform: uppercase;
+  letter-spacing: .05em; font-weight: 600; margin-bottom: .3rem; }
+.adv-tip-text { font-size: 13px; color: var(--accent-text); line-height: 1.5; margin: 0; }
