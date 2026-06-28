@@ -216,3 +216,24 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .step-btn-next { background: var(--accent); color: #fff; margin-left: auto; }
 .step-toast { font-size: 13px; color: var(--gold-text); background: var(--gold-bg);
   border-radius: var(--radius-sm); padding: 8px 14px; margin-bottom: .75rem; }
+
+/* WizardLayout */
+.wizard-layout { display: grid; grid-template-columns: 220px 1fr 260px;
+  gap: 24px; align-items: start; }
+.wizard-center { min-width: 0; }
+
+@media (max-width: 1023px) {
+  .wizard-layout { grid-template-columns: 1fr 240px; }
+  .wizard-context { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .wizard-layout { grid-template-columns: 1fr; }
+}
+
+/* On desktop: panels open by default, hide the summary toggle */
+@media (min-width: 1024px) {
+  .context-panel details,
+  .advisor-panel details { display: contents; }
+  .context-panel summary,
+  .advisor-panel summary { display: none; }
+}
