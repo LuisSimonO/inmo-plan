@@ -1,8 +1,4 @@
-import { useState } from "react";
-
-// Paso 2 — Estrategia de descuento.
-// Descuento esperado vs. riesgo según la etapa de obra en que se compra (preventa → entrega).
-// Rangos referenciales de mercado: preventa 8–15%, lista→cierre 5–12%.
+import { usePlan } from "../context/PlanContext.jsx";
 
 const ETAPAS = [
   { n: "Pozo / lanzamiento", dmin: 12, dmax: 15, riesgo: 5, t: "Antes de excavar. Máximo descuento, esperas ~2-3 años" },
@@ -21,41 +17,78 @@ const TACTICAS = [
 ];
 
 const soles = (n) => "S/" + Math.round(n).toLocaleString("en-US");
-const bars = (v) => "▰".repeat(v) + "▱".repeat(5 - v);
+const bars  = (v) => "▰".repeat(v) + "▱".repeat(5 - v);
 
 export default function DescuentoEtapas() {
-  const [precio, setPrecio] = useState(360000);
+  const { plan, updatePlan } = usePlan();
+  const precioBase = plan.precioObjetivo ?? 360000;
+  const { etapaIndex } = plan;
+
+  function handleEtapaClick(i) {
+    if (etapaIndex === i) {
+      updatePlan({ etapaIndex: null, etapaNombre: null, descuentoPct: null, precioConDescuento: null });
+    } else {
+      const e = ETAPAS[i];
+      const descuentoPct = (e.dmin + e.dmax) / 2;
+      updatePlan({
+        etapaIndex: i,
+        etapaNombre: e.n,
+        descuentoPct,
+        precioConDescuento: Math.round(precioBase * (1 - descuentoPct / 100)),
+      });
+    }
+  }
 
   return (
     <section className="tool">
       <h2>Paso 2 · Mejor descuento</h2>
 
-      <div className="controls">
-        <label className="range">
-          <span className="range-label">Precio del depto (entrega)</span>
-          <input type="range" min={350000} max={500000} step={10000}
-            value={precio} onChange={(e) => setPrecio(Number(e.target.value))} />
-          <span className="range-out">{soles(precio)}</span>
-        </label>
+      <div className="price-context">
+        <span className="price-context-label">Precio de referencia</span>
+        <span className="price-context-value">{soles(precioBase)}</span>
+        {plan.distritoNombre && (
+          <span className="price-context-source">{plan.distritoNombre}</span>
+        )}
       </div>
 
       <div className="cards">
-        {ETAPAS.map((e) => {
-          const ahMin = (precio * e.dmin) / 100;
-          const ahMax = (precio * e.dmax) / 100;
+        {ETAPAS.map((e, i) => {
+          const ahMin   = Math.round((precioBase * e.dmin) / 100);
+          const ahMax   = Math.round((precioBase * e.dmax) / 100);
+          const selected = etapaIndex === i;
           return (
-            <article className="card" key={e.n}>
-              <div className="card-head"><strong>{e.n}</strong></div>
+            <article
+              key={e.n}
+              className={"card" + (selected ? " selected" : "")}
+              onClick={() => handleEtapaClick(i)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(ev) => ev.key === "Enter" && handleEtapaClick(i)}
+            >
+              <div className="card-head">
+                <strong>{e.n}</strong>
+                {selected && <span className="card-check">✓</span>}
+              </div>
               <p className="desc">{e.t}</p>
               <div className="sub">Descuento</div>
               <div className="big">{e.dmin}–{e.dmax}%</div>
               <div className="sub">Ahorro estimado</div>
               <div className="big ok-text">{soles(ahMin)} – {soles(ahMax)}</div>
-              <div className="row"><span>Riesgo</span><span>{bars(e.riesgo)}</span></div>
+              <div className="row">
+                <span>Riesgo</span>
+                <span title={`${e.riesgo}/5`}>{bars(e.riesgo)}</span>
+              </div>
             </article>
           );
         })}
       </div>
+
+      {etapaIndex !== null && (
+        <div className="alert alert-ok">
+          ✓ Precio con descuento aplicado: <strong>{soles(plan.precioConDescuento)}</strong>
+          {" "}(−{ETAPAS[etapaIndex].dmin}–{ETAPAS[etapaIndex].dmax}% sobre {soles(precioBase)})
+        </div>
+      )}
 
       <div className="panel">
         <strong>Tácticas para sumar descuento</strong>
@@ -64,10 +97,12 @@ export default function DescuentoEtapas() {
         </ul>
       </div>
 
+      <p className="scale-hint">▰ = mayor riesgo en escala 1–5</p>
+
       <p className="note">
-        Rangos referenciales (preventa 8–15%; lista→cierre 5–12%). A más descuento, más riesgo de
-        atraso: verifica que la inmobiliaria tenga proyectos entregados, terreno en SUNARP sin cargas
-        y contrato con penalidad por atraso. Verificar antes de decidir.
+        Rangos referenciales (preventa 8–15%; lista→cierre 5–12%). Verifica que la inmobiliaria
+        tenga proyectos entregados, terreno en SUNARP sin cargas y contrato con penalidad por atraso.
+        Verificar antes de decidir.
       </p>
     </section>
   );
