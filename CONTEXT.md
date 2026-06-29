@@ -49,39 +49,66 @@ Conclusión del análisis: el enfoque no parte de un precio fijo, sino de la **c
 
 **Capacidad de compra estimada (caso Luis):** préstamo ~S/280k–390k → inmueble objetivo ~S/320k–470k.
 
-## Las tres herramientas y cómo se relacionan
+## Arquitectura actual (wizard integrado)
 
-El flujo es **secuencial**: cada paso responde una pregunta y alimenta al siguiente. Hoy los componentes son **independientes** (cada uno con su propio estado); el siguiente trabajo de integración es **compartir el "precio objetivo"** entre ellos.
+Los tres pasos comparten estado mediante **React Context** (`PlanContext`). El flujo es secuencial y conectado: cada paso alimenta al siguiente a través del contexto global.
 
 ```
 Paso 1  DistritoSelector     "¿Dónde compro?"
-        Ingreso + ratio + m²  ─►  precio objetivo  ─►  lista de distritos dentro de alcance
+        sueldo + ratio + m² + inicial + tasa  ─►  prestamo, precioObjetivo  ─►
+        lista de distritos dentro de alcance (selección opcional)
                                         │
                                         ▼
 Paso 2  DescuentoEtapas       "¿Cómo compro barato?"
-        precio objetivo  ─►  descuento por etapa de obra (pozo→entrega) vs. riesgo
+        precioObjetivo (del paso 1)  ─►  descuento por etapa de obra
+        ─►  precioConDescuento (se recalcula reactivamente si cambia precioObjetivo)
                                         │
                                         ▼
 Paso 3  EstructuraPago        "¿Cómo pago lo menos posible?"
-        precio (ya con descuento)  ─►  tasa (MiVivienda 4% vs 8%) + inicial + plazo
-                                       + Bono Buen Pagador (por tramo) + costos de cierre
-                                       + prepagos  ─►  efectivo necesario, cuota, costo total
+        precioConDescuento ?? precioObjetivo  ─►  tasa + inicial + plazo
+        + Bono Buen Pagador + costos de cierre + prepagos  ─►  cuota, costo total
 ```
 
-### `src/components/DistritoSelector.jsx` — Paso 1
-Entradas: sueldo, ratio cuota/ingreso, metros buscados. Calcula préstamo (anualidad a TEA 7.9%, 25a), inmueble objetivo (préstamo / 0.85) y cuota. Cruza el precio total de cada distrito (precio/m² × m²) contra el objetivo y marca "dentro de alcance" / "sobre rango". Datos de distrito embebidos en `DISTRITOS`.
+### Layout de 3 columnas
 
-### `src/components/DescuentoEtapas.jsx` — Paso 2
-Entrada: precio del depto. Muestra 4 etapas de obra (pozo, construcción, pre-entrega, entrega) con su rango de descuento, ahorro estimado en soles y nivel de riesgo, más una lista de tácticas. Datos en `ETAPAS` y `TACTICAS`.
+```
+┌──────────────┐  ┌──────────────────────┐  ┌──────────────┐
+│ ContextPanel │  │   Herramienta activa │  │ AdvisorPanel │
+│ (220px)      │  │   + StepFooter       │  │ (260px)      │
+│              │  │   (1fr)              │  │              │
+└──────────────┘  └──────────────────────┘  └──────────────┘
+```
 
-### `src/components/EstructuraPago.jsx` — Paso 3
-Entradas: precio, inicial %, plazo, prepago anual, checkbox vivienda sostenible, toggle MiVivienda/Tradicional. Lógica clave:
-- `calcBBP(precio, verde)` — Bono del Buen Pagador por tramo (tabla 2026).
-- `amortizar(principal, anual, meses, prepagoAnual)` — tabla de amortización francesa con prepagos a capital anuales; devuelve cuota, intereses totales y meses reales.
-- Avisos automáticos: techo MiVivienda, BBP fuera de tramo, cuota sobre 30% del ingreso, efecto del prepago.
+- **ContextPanel** (izquierda): vacío en Paso 1; muestra decisiones previas en Pasos 2 y 3.
+- **Herramienta** (centro): el componente del paso activo + navegación prev/next.
+- **AdvisorPanel** (derecha): explica el paso, variables clave y consejo contextual.
+- En tablet (≤1023px): 2 columnas, ContextPanel ocupa fila completa.
+- En móvil (≤767px): 1 columna, paneles colapsables como `<details>`.
 
-### `src/App.jsx`
-Orquesta los tres pasos en una página. Contiene la nota de límites (no es asesoría profesional) y el recordatorio de datos volátiles.
+## Componentes
+
+| Archivo | Rol |
+|---|---|
+| `src/context/PlanContext.jsx` | Estado global compartido entre los 3 pasos |
+| `src/data/advisorContent.js` | Textos del asesor por paso (qué hace, variables, consejo) |
+| `src/components/Wizard.jsx` | Orquestador: gestiona `activeStep` y `completedSteps` |
+| `src/components/WizardLayout.jsx` | Grid de 3 columnas con slots |
+| `src/components/StepperNav.jsx` | Barra de progreso visual con nodos terracota |
+| `src/components/ContextPanel.jsx` | Panel izquierdo de decisiones previas |
+| `src/components/AdvisorPanel.jsx` | Panel derecho con asesoría contextual |
+| `src/components/StepFooter.jsx` | Botones Anterior/Siguiente + toast advisory |
+| `src/components/DistritoSelector.jsx` | Paso 1: capacidad de compra y selección de distrito |
+| `src/components/DescuentoEtapas.jsx` | Paso 2: descuento por etapa de obra |
+| `src/components/EstructuraPago.jsx` | Paso 3: estructura de pago, BBP, amortización |
+| `src/App.jsx` | Raíz: dark mode toggle, imagen de fondo, PlanProvider |
+
+## Diseño visual
+
+- **Paleta:** terracota `#B86B4A`, verde bosque `#2D5A2A`, crema cálida `#FAF8F4`, oro cálido `#C4963A`.
+- **Fondo:** imagen de condominio moderno (`src/assets/hero-condo.png`, generada con Higgsfield Recraft 4.1) como capa `position: fixed; z-index: -1` — estática mientras el contenido scrollea.
+- **Surfaces semi-transparentes:** cards y paneles con 88% de opacidad para que la imagen se vea a través.
+- **Dark mode:** botón ☾/☀ en el hero; aplica clase `html.dark`; persiste en `localStorage`; suprime la imagen de fondo.
+- **Hero:** overlay degradado terracota→verde oscuro para legibilidad del texto sobre la imagen.
 
 ## Constantes que querrás revisar al mantener
 
@@ -89,30 +116,40 @@ En `EstructuraPago.jsx`: `TEA_MV`, `TEA_TRAD`, `COSTO_CIERRE`, `TECHO_MV`, la ta
 En `DistritoSelector.jsx`: `TEA_REFERENCIAL`, `DISTRITOS`.
 En `DescuentoEtapas.jsx`: `ETAPAS`.
 
-## Hoja de ruta sugerida (para Claude Code)
-
-1. **Estado compartido:** elevar el "precio objetivo" del Paso 1 a un contexto/estado global y precargarlo en Pasos 2 y 3, para que el flujo sea continuo.
-2. **Pasos faltantes del caso original** (aún no construidos):
-   - *Cómo juntar la cuota inicial* (ahorro + CTS + hasta 25% AFP), con metas y plazos.
-   - *Due diligence de la preventa* (inmobiliaria con proyectos entregados, terreno en SUNARP sin cargas, contrato con penalidad por atraso, partida independiente).
-3. **Datos en vivo / editables:** mover las constantes a un `data/` editable o a un fetch de fuente oficial, para no hardcodear cifras volátiles.
-4. **Persistencia y export:** guardar el escenario del usuario (localStorage) y exportar un resumen del plan (PDF).
-5. **Más distritos:** ampliar `DISTRITOS` (emergentes: Breña, Cercado, San Miguel norte) y, si se elige ciudad fuera de Lima, generalizar.
-
 ## Cómo correr y publicar
 
 ```bash
 npm install
-npm run dev        # desarrollo local
+npm run dev        # desarrollo local (http://localhost:5173/inmo-plan/)
 npm run build      # genera dist/
-npm run deploy     # publica dist/ en la rama gh-pages (requiere repo en GitHub)
 ```
 
-GitHub Pages: en `vite.config.js`, `base` debe ser `"/<nombre-del-repo>/"`. Está puesto en `"/inmo-plan/"` — ajústalo si el repo tiene otro nombre. Tras `npm run deploy`, activar Pages en Settings → Pages → rama `gh-pages`.
+**Deploy manual a GitHub Pages** (el script `npm run deploy` falla en Windows por `ENAMETOOLONG`):
+```bash
+# Construir
+npm run build
+# Copiar dist/ a un directorio temporal fuera del repo
+# Init git orphan, commit, push a rama gh-pages del repo
+# Ver historial de commits para el proceso exacto
+```
+
+**URL pública:** https://luissimonO.github.io/inmo-plan/
+
+GitHub Pages: en `vite.config.js`, `base` debe ser `"/inmo-plan/"` — ya configurado.
+
+## Hoja de ruta sugerida (próximos pasos)
+
+1. **Pasos faltantes del caso original** (aún no construidos):
+   - *Cómo juntar la cuota inicial* (ahorro + CTS + hasta 25% AFP), con metas y plazos.
+   - *Due diligence de la preventa* (inmobiliaria con proyectos entregados, terreno en SUNARP sin cargas, contrato con penalidad por atraso, partida independizada).
+2. **Datos en vivo / editables:** mover las constantes a un `data/` editable o fetch de fuente oficial.
+3. **Persistencia y export:** guardar el escenario del usuario (localStorage) y exportar un resumen del plan (PDF).
+4. **Más distritos:** ampliar `DISTRITOS` (emergentes: Breña, Cercado, San Miguel norte).
+5. **Deploy script Windows:** reemplazar `gh-pages` por un script PowerShell que evite `ENAMETOOLONG`.
 
 ## Límites (mantener visibles en la app)
 
 Estas herramientas entregan marcos, cálculos y criterio referencial. **No sustituyen** asesoría legal (abogado/notario), tributaria (contador) ni de crédito (banco/asesor) en Perú. Las cifras son volátiles: verificar en **SBS, Fondo MiVivienda, SUNARP, SUNAT y MEF** antes de decidir.
 
 ---
-*Origen: sesión de asesoría con el sistema "Asesor Inmobiliario Perú". Datos verificados vía búsqueda web (Urbania, El Peruano, Gestión, La República, Fondo MiVivienda) a junio 2026.*
+*Origen: sesión de asesoría con el sistema "Asesor Inmobiliario Perú". Datos verificados vía búsqueda web (Urbania, El Peruano, Gestión, La República, Fondo MiVivienda) a junio 2026. Rediseño wizard: junio 2026.*
