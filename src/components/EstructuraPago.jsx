@@ -87,7 +87,7 @@ export default function EstructuraPago() {
           fmt={(v) => `${v}% (${soles(precio * v / 100)})`} />
         <Range label="Plazo (años)" min={10} max={25} step={5}
           value={plazo} onChange={(v) => updatePlan({ plazo: v })} fmt={(v) => v + " años"} />
-        <Range label="Prepago extra / año" min={0} max={12000} step={1000}
+        <Range label="Prepago extra / año" min={0} max={30000} step={1000}
           value={prepago} onChange={(v) => updatePlan({ prepago: v })} fmt={soles} />
         <label className="check">
           <input type="checkbox" checked={verde}
